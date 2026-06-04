@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SICOHTESH - Control de Horarios Institucional</title>
+    <style>
+        :root {
+            --bg-main: #f8fafc; /* Fondo claro institucional */
+            --bg-card: #ffffff; /* Tarjetas blancas limpias */
+            --primary: #1e3a8a; /* Azul marino institucional */
+            --primary-light: #eff6ff; /* Azul tenue para selección */
+            --text-main: #1e293b; /* Texto oscuro de alta legibilidad */
+            --text-muted: #64748b; /* Texto secundario gris */
+            --border-color: #cbd5e1; /* Bordes claros definidos */
+            --success: #15803d; /* Verde institucional para éxito */
+            --danger: #b91c1c; /* Rojo institucional para errores */
+            --warning: #b45309; /* Ámbar para pendientes */
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            min-height: 100vh;
+        }
+
+        /* --- LOGIN --- */
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            background-color: #f1f5f9;
+        }
+
+        .login-card {
+            background: var(--bg-card);
+            padding: 40px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            width: 100%;
+            max-width: 440px;
+            text-align: center;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+        }
+
+        .login-logo {
+            width: 130px;
+            height: auto;
+            margin-bottom: 20px;
+        }
+
+        .login-card h1 {
+            color: var(--primary);
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+            font-weight: 700;
+        }
+
+        .login-card p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 30px;
+        }
+
+        /* --- CAMPOS --- */
+        .form-group {
+            margin-bottom: 18px;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            font-size: 0.8rem;
+            color: var(--text-main);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 11px;
+            background-color: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 0.9rem;
+            color: var(--text-main);
+            transition: all 0.2s ease;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.1);
+        }
+
+        .form-group select:disabled {
+            background-color: #e2e8f0;
+            color: #64748b;
+            cursor: not-allowed;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--primary);
+            color: #ffffff;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        button:hover {
+            background-color: #1d4ed8;
+        }
+
+        /* --- DASHBOARD --- */
+        .dashboard {
+            display: none;
+        }
+
+        header {
+            background-color: var(--bg-card);
+            border-bottom: 1px solid var(--border-color);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+
+        .brand-area {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .header-logo {
+            height: 45px;
+            width: auto;
+        }
+
+        .brand-area h2 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            font-size: 0.9rem;
+        }
+
+        .btn-logout {
+            background-color: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 5px 12px;
+            font-size: 0.8rem;
+            width: auto;
+        }
+        .btn-logout:hover {
+            background-color: #f1f5f9;
+        }
+
+        .main-content {
+            max-width: 1600px;
+            margin: 25px auto;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 25px;
+        }
+
+        @media (min-width: 1200px) {
+            .main-content {
+                grid-template-columns: 400px 1fr;
+            }
+        }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: 8px;
+            padding: 22px;
+            border: 1px solid var(--border-color);
+            margin-bottom: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .card h3 {
+            margin-bottom: 15px;
+            color: var(--primary);
+            font-size: 1rem;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* --- TABLAS --- */
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.85rem;
+        }
+
+        table th {
+            background-color: #f1f5f9;
+            color: var(--primary);
+            padding: 12px;
+            font-weight: 600;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        table td {
+            padding: 12px;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-main);
+        }
+
+        .badge {
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .badge-grupo { background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; }
+        .badge-aula { background: #fef3c7; color: #854d0e; border: 1px solid #fde68a; }
+        .badge-pending { background: #ffedd5; color: #9a3412; border: 1px solid #fed7aa; }
+
+        .btn-action { padding: 4px 8px; font-size: 0.75rem; width: auto; margin-right: 3px; font-weight: 600; border-radius: 4px;}
+        .btn-delete { background-color: #fee2e2; color: var(--danger); border: 1px solid #fca5a5; }
+        .btn-delete:hover { background-color: var(--danger); color: #fff; }
+        .btn-edit { background-color: #f1f5f9; color: var(--text-main); border: 1px solid var(--border-color); }
+        .btn-edit:hover { background-color: #e2e8f0; }
+        .btn-approve { background-color: #dcfce7; color: var(--success); border: 1px solid #86efac; }
+        .btn-approve:hover { background-color: var(--success); color: #fff; }
+
+        .recommendation {
+            border-left: 4px solid var(--primary);
+            background-color: #f8fafc;
+            padding: 12px;
+            border-radius: 0 6px 6px 0;
+            font-size: 0.8rem;
+            margin-top: 15px;
+            line-height: 1.4;
+        }
+
+        .log-box {
+            background-color: #0f172a;
+            color: #38bdf8;
+            padding: 15px;
+            border-radius: 6px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.8rem;
+            max-height: 140px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="login-container" id="loginSection">
+        <div class="login-card">
+            <img class="login-logo" src="Gemini_Generated_Image_8u0ukl8u0ukl8u0u.png" alt="SICOHTESH Logo" onerror="this.src='https://placehold.co/150/1e3a8a/ffffff?text=SICOHTESH'">
+            <h1>SICOHTESH</h1>
+            <p>Control de Horarios Académicos e Infraestructura</p>
+            
+            <form id="loginForm" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label>Rol de Acceso</label>
+                    <select id="role" required onchange="alternarCamposLogin()">
+                        <option value="Jefe de División">Jefe de División (Acceso Total)</option>
+                        <option value="Docente">Docente / Profesor (Mi Carga)</option>
+                    </select>
+                </div>
+                <div class="form-group" id="loginDocenteGroup" style="display:none;">
+                    <label>Seleccionar Docente Simulado</label>
+                    <select id="loginDocenteSelect">
+                        <option value="Ing. Carlos Mendoza">Ing. Carlos Mendoza</option>
+                        <option value="Dra. Ana López">Dra. Ana López</option>
+                        <option value="Mtro. Jorge Ramos">Mtro. Jorge Ramos</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Número de Control / Tarjeta</label>
+                    <input type="text" id="numControl" value="TEC-2026" required>
+                </div>
+                <div class="form-group">
+                    <label>Contraseña</label>
+                    <input type="password" id="password" value="******" required>
+                </div>
+                <button type="submit">Ingresar al Portal Escolar</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="dashboard" id="dashboardSection">
+        <header>
+            <div class="brand-area">
+                <img class="header-logo" src="Gemini_Generated_Image_8u0ukl8u0ukl8u0u.png" alt="SICOHTESH Logo" onerror="this.src='https://placehold.co/50/1e3a8a/ffffff?text=Logo'">
+                <h2>SICOHTESH</h2>
+                <div class="form-group" style="margin: 0 0 0 20px;">
+                    <select id="smCicloLectivo" onchange="cambiarCicloEscolar()" style="padding: 5px; font-size: 0.85rem;">
+                        <option value="par" selected>Ciclo A: Enero - Junio (Semestres Pares)</option>
+                        <option value="non">Ciclo B: Agosto - Diciembre (Semestres Nones)</option>
+                    </select>
+                </div>
+            </div>
+            <div class="user-info">
+                <div>Bienvenido: <strong id="userDisplay" style="color: var(--primary);">Usuario</strong> (<span id="roleDisplay" style="color: var(--text-muted);">Rol</span>)</div>
+                <button class="btn-logout" onclick="handleLogout()">Cerrar Sesión</button>
+            </div>
+        </header>
+
+        <div class="main-content">
+            <div>
+                <div class="card">
+                    <h3 id="formTitle">Gestión de Carga Horaria</h3>
+                    <div id="docenteAviso" style="display:none; background:#eff6ff; color:#1e40af; padding:10px; border-radius:6px; font-size:0.8rem; margin-bottom:15px; border:1px solid #bfdbfe;">
+                        ℹ️ <b>Modo Docente:</b> No tienes permisos para asignar o modificar salones. Tu propuesta de horario será evaluada y el Jefe de División asignará el aula física pertinente al autorizar.
+                    </div>
+                    <form id="scheduleForm" onsubmit="saveSchedule(event)">
+                        <input type="hidden" id="editIndex" value="-1">
+                        
+                        <div class="form-group">
+                            <label for="smSemestre">Semestre</label>
+                            <select id="smSemestre" onchange="actualizarGruposYMaterias()">
+                                </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="smGrupo">Grupo Destino</label>
+                            <select id="smGrupo" onchange="checkAvailabilityRecommendation()">
+                                </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="smMateria">Materia de la Especialidad</label>
+                            <select id="smMateria" onchange="checkAvailabilityRecommendation()">
+                                </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="smAula">Salón de Sistemas (Exclusivo Jefatura)</label>
+                            <select id="smAula" onchange="checkAvailabilityRecommendation()">
+                                <option value="Aula 101">Aula 101 (Capacidad: 35 al.)</option>
+                                <option value="Aula 102">Aula 102 (Capacidad: 35 al.)</option>
+                                <option value="Aula 103">Aula 103 (Capacidad: 30 al.)</option>
+                                <option value="Aula 104">Aula 104 (Capacidad: 40 al.)</option>
+                                <option value="Aula 105">Aula 105 (Capacidad: 30 al.)</option>
+                                <option value="Aula 106">Aula 106 (Laboratorio de Cómputo)</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="smHorario">Bloque Horario Autorizado (07:00 - 20:00)</label>
+                            <select id="smHorario" onchange="checkAvailabilityRecommendation()">
+                                <option value="07:00 - 09:00">07:00 a 09:00 hrs</option>
+                                <option value="09:00 - 11:00">09:00 a 11:00 hrs</option>
+                                <option value="11:00 - 13:00">11:00 a 13:00 hrs</option>
+                                <option value="13:00 - 15:00">13:00 a 15:00 hrs</option>
+                                <option value="15:00 - 17:00">15:00 a 17:00 hrs</option>
+                                <option value="17:00 - 19:00">17:00 a 19:00 hrs</option>
+                                <option value="18:00 - 20:00">18:00 a 20:00 hrs</option>
+                            </select>
+                        </div>
+
+                        <div id="recommendationBox" class="recommendation">
+                            Validando disponibilidad horaria...
+                        </div>
+
+                        <button type="submit" style="margin-top: 15px;" id="btnGuardar">Guardar Carga Académica</button>
+                    </form>
+                </div>
+                
+                <div class="card">
+                    <h3>Infraestructura: Estado de Aulas de Sistemas</h3>
+                    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 5px;" id="gridAulas">
+                        </div>
+                </div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 20px;">
+                
+                <div class="card" id="panelSolicitudesCard" style="display:none; border: 1px solid #fed7aa; background: #fffbeb;">
+                    <h3 style="color:var(--warning)">⚠️ Solicitudes de Docentes por Autorizar y Asignar Salón</h3>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Docente</th>
+                                    <th>Materia / Grupo</th>
+                                    <th>Horario Propuesto</th>
+                                    <th>Asignar Aula Física Obligatoria</th>
+                                    <th>Acción Administrativa</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tableSolicitudesBody">
+                                </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>Matriz de Control Integral de Horarios</h3>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Semestre</th>
+                                    <th>Grupo</th>
+                                    <th>Asignatura</th>
+                                    <th>Aula Asignada</th>
+                                    <th>Horario</th>
+                                    <th>Docente Asignado</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tableBody">
+                                </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>Historial de Auditoría de la División</h3>
+                    <div class="log-box" id="logBox">
+                        [SISTEMA] SICOHTESH activo. Modo de control de infraestructura listo.
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const catalogoMaterias = [
+            { clave: "INF-101", nombre: "Fundamentos de Programación", sem: 1 },
+            { clave: "MAT-111", nombre: "Álgebra Lineal", sem: 1 },
+            { clave: "INF-201", nombre: "Estructura de Datos", sem: 2 },
+            { clave: "MAT-212", nombre: "Cálculo Integral", sem: 2 },
+            { clave: "INF-301", nombre: "Sistemas Operativos", sem: 3 },
+            { clave: "INF-401", nombre: "Taller de Bases de Datos", sem: 4 },
+            { clave: "INF-501", nombre: "Arquitectura de Software", sem: 5 },
+            { clave: "INF-601", nombre: "Ingeniería de Software", sem: 6 },
+            { clave: "INF-701", nombre: "Programación Web Avanzada", sem: 7 },
+            { clave: "INF-801", nombre: "Taller de Investigación II", sem: 8 },
+            { clave: "INF-901", nombre: "Residencia Profesional", sem: 9 }
+        ];
+
+        const salonesSistemas = ["Aula 101", "Aula 102", "Aula 103", "Aula 104", "Aula 105", "Aula 106"];
+
+        let BaseDatosHorarios = [
+            { id: 1, sem: 2, grupo: "201-A", materia: "Estructura de Datos (INF-201)", aula: "Aula 101", horario: "07:00 - 09:00", docente: "Ing. Carlos Mendoza" },
+            { id: 2, sem: 4, grupo: "402-B", materia: "Taller de Bases de Datos (INF-401)", aula: "Aula 106", horario: "09:00 - 11:00", docente: "Dra. Ana López" }
+        ];
+
+        let SolicitudesPendientes = [
+            { id: 101, sem: 4, grupo: "403-C", materia: "Taller de Bases de Datos (INF-401)", horario: "11:00 - 13:00", docente: "Mtro. Jorge Ramos" }
+        ];
+
+        let currentUser = null;
+
+        function alternarCamposLogin() {
+            const role = document.getElementById('role').value;
+            document.getElementById('loginDocenteGroup').style.display = (role === "Docente") ? 'block' : 'none';
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const role = document.getElementById('role').value;
+            
+            if (role === "Jefe de División") {
+                currentUser = { role: role, nombre: "Ing. Alejandro (Jefe de División)" };
+            } else {
+                const nombreDocente = document.getElementById('loginDocenteSelect').value;
+                currentUser = { role: role, nombre: nombreDocente };
+            }
+
+            document.getElementById('loginSection').style.display = 'none';
+            document.getElementById('dashboardSection').style.display = 'block';
+            document.getElementById('userDisplay').innerText = currentUser.nombre;
+            document.getElementById('roleDisplay').innerText = currentUser.role;
+
+            const aulaSelect = document.getElementById('smAula');
+
+            if (currentUser.role === "Jefe de División") {
+                document.getElementById('panelSolicitudesCard').style.display = 'block';
+                document.getElementById('docenteAviso').style.display = 'none';
+                aulaSelect.disabled = false; // El Jefe sí puede asignar salones
+            } else {
+                document.getElementById('panelSolicitudesCard').style.display = 'none';
+                document.getElementById('docenteAviso').style.display = 'block';
+                aulaSelect.disabled = true; // RESTRICCIÓN: El docente NO puede tocar los salones
+            }
+
+            cambiarCicloEscolar();
+        }
+
+        function handleLogout() {
+            document.getElementById('loginSection').style.display = 'flex';
+            document.getElementById('dashboardSection').style.display = 'none';
+            currentUser = null;
+        }
+
+        function cambiarCicloEscolar() {
+            const tipoCiclo = document.getElementById('smCicloLectivo').value;
+            const semSelect = document.getElementById('smSemestre');
+            semSelect.innerHTML = '';
+
+            for (let i = 1; i <= 9; i++) {
+                if (tipoCiclo === "par" && i % 2 === 0) {
+                    semSelect.innerHTML += `<option value="${i}">${i}° Semestre</option>`;
+                } else if (tipoCiclo === "non" && i % 2 !== 0) {
+                    semSelect.innerHTML += `<option value="${i}">${i}° Semestre</option>`;
+                }
+            }
+            actualizarGruposYMaterias();
+        }
+
+        function actualizarGruposYMaterias() {
+            const sem = parseInt(document.getElementById('smSemestre').value) || 2;
+            const grupoSelect = document.getElementById('smGrupo');
+            const matSelect = document.getElementById('smMateria');
+
+            const cantGrupos = sem <= 4 ? 3 : 2;
+            grupoSelect.innerHTML = '';
+            const letras = ['A', 'B', 'C'];
+            for(let i=0; i < cantGrupos; i++) {
+                let gNom = `${sem}0${i+1}-${letras[i]}`;
+                grupoSelect.innerHTML += `<option value="${gNom}">${gNom}</option>`;
+            }
+
+            matSelect.innerHTML = '';
+            const filtradas = catalogoMaterias.filter(m => m.sem === sem);
+            filtradas.forEach(m => {
+                matSelect.innerHTML += `<option value="${m.nombre} (${m.clave})">${m.clave} - ${m.nombre}</option>`;
+            });
+
+            renderDashboard();
+        }
+
+        function renderDashboard() {
+            renderTableHorarios();
+            renderTableSolicitudes();
+            renderEstadoAulas();
+            checkAvailabilityRecommendation();
+        }
+
+        function renderTableHorarios() {
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = '';
+
+            BaseDatosHorarios.forEach((item, index) => {
+                const esDueño = item.docente === currentUser.nombre;
+                const esJefe = currentUser.role === "Jefe de División";
+
+                let botonera = '';
+                if (esJefe) {
+                    botonera = `
+                        <button class="btn-action btn-edit" onclick="editSchedule(${index})">Editar</button>
+                        <button class="btn-action btn-delete" onclick="deleteSchedule(${index})">Eliminar</button>
+                    `;
+                } else if (esDueño) {
+                    botonera = `<span class="badge" style="background:#e2e8f0; color:#475569;">Requiere Autorización Jefatura</span>`;
+                } else {
+                    botonera = `<span class="badge" style="background:#f1f5f9; color:#94a3b8;">Lectura Protegida</span>`;
+                }
+
+                tbody.innerHTML += `
+                    <tr style="${esDueño ? 'background-color: var(--primary-light); font-weight:500;' : ''}">
+                        <td><b>${item.sem}° Semestre</b></td>
+                        <td><span class="badge badge-grupo">${item.grupo}</span></td>
+                        <td>${item.materia}</td>
+                        <td><span class="badge badge-aula">${item.aula}</span></td>
+                        <td><code>${item.horario}</code></td>
+                        <td>${item.docente}</td>
+                        <td>${botonera}</td>
+                    </tr>
+                `;
+            });
+        }
+
+        // EL JEFE ASIGNA EL SALÓN AL MOMENTO DE APROBAR LA PETICIÓN DEL DOCENTE
+        function renderTableSolicitudes() {
+            const tbody = document.getElementById('tableSolicitudesBody');
+            tbody.innerHTML = '';
+
+            if (SolicitudesPendientes.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted);">No existen solicitudes de docentes pendientes de validar.</td></tr>`;
+                return;
+            }
+
+            SolicitudesPendientes.forEach((sol, index) => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td><b>${sol.docente}</b></td>
+                        <td>${sol.materia} <br><small>${sol.sem}° Sem - Grupo ${sol.grupo}</small></td>
+                        <td><code>${sol.horario}</code></td>
+                        <td>
+                            <select id="aulaSolicitud_${index}" style="padding:4px; font-size:0.8rem; border-color:var(--warning);">
+                                ${salonesSistemas.map(salon => `<option value="${salon}">${salon}</option>`).join('')}
+                            </select>
+                        </td>
+                        <td>
+                            <button class="btn-action btn-approve" onclick="procesarSolicitud(${index}, true)">Validar y Publicar Horario</button>
+                            <button class="btn-action btn-delete" onclick="procesarSolicitud(${index}, false)">Rechazar</button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        function renderEstadoAulas() {
+            const grid = document.getElementById('gridAulas');
+            grid.innerHTML = '';
+            
+            salonesSistemas.forEach(aula => {
+                const usos = BaseDatosHorarios.filter(h => h.aula === aula).length;
+                let estilo = "background:#dcfce7; color:#15803d; border: 1px solid #bbf7d0;";
+                let txt = "Disponible";
+
+                if (usos >= 3) { estilo = "background:#fee2e2; color:#991b1b; border: 1px solid #fca5a5;"; txt = "Uso Intenso"; }
+                else if (usos > 0) { estilo = "background:#fef3c7; color:#854d0e; border: 1px solid #fde68a;"; txt = `${usos} Horas Asignadas`; }
+
+                grid.innerHTML += `
+                    <div style="${estilo} padding:8px; border-radius:6px; text-align:center; font-size:0.75rem; font-weight:600;">
+                        ${aula}<br><span style="font-weight:normal; opacity:0.9;">${txt}</span>
+                    </div>
+                `;
+            });
+        }
+
+        function checkAvailabilityRecommendation() {
+            const horario = document.getElementById('smHorario').value;
+            const aula = document.getElementById('smAula').value;
+            const grupo = document.getElementById('smGrupo').value;
+            const recBox = document.getElementById('recommendationBox');
+            const editIndex = parseInt(document.getElementById('editIndex').value);
+
+            // Al docente no se le evalúa colisión de aula en el formulario izquierdo ya que no puede escoger una.
+            const conflictoAula = (currentUser && currentUser.role === "Jefe de División") ? BaseDatosHorarios.find((h, i) => h.horario === horario && h.aula === aula && i !== editIndex) : null;
+            const conflictoGrupo = BaseDatosHorarios.find((h, i) => h.horario === horario && h.grupo === grupo && i !== editIndex);
+
+            if (conflictoAula) {
+                recBox.style.borderLeftColor = "var(--danger)";
+                recBox.style.backgroundColor = "#fef2f2";
+                recBox.innerHTML = `❌ <b>Conflicto de Infraestructura:</b> El espacio <b>${aula}</b> ya se encuentra asignado a las <b>${horario}</b>.`;
+                document.getElementById('btnGuardar').disabled = true;
+                document.getElementById('btnGuardar').style.opacity = "0.4";
+            } else if (conflictoGrupo) {
+                recBox.style.borderLeftColor = "var(--danger)";
+                recBox.style.backgroundColor = "#fef2f2";
+                recBox.innerHTML = `❌ <b>Conflicto de Horario de Alumnos:</b> El grupo <b>${grupo}</b> ya cuenta con una sesión programada a las <b>${horario}</b>.`;
+                document.getElementById('btnGuardar').disabled = true;
+                document.getElementById('btnGuardar').style.opacity = "0.4";
+            } else {
+                recBox.style.borderLeftColor = "var(--success)";
+                recBox.style.backgroundColor = "#f0fdf4";
+                recBox.innerHTML = `✅ <b>Parámetros Correctos:</b> Libre de colisiones temporales. Rango escolar válido (07:00 AM a 08:00 PM).`;
+                document.getElementById('btnGuardar').disabled = false;
+                document.getElementById('btnGuardar').style.opacity = "1";
+            }
+        }
+
+        function saveSchedule(e) {
+            e.preventDefault();
+            const index = parseInt(document.getElementById('editIndex').value);
+            const sem = parseInt(document.getElementById('smSemestre').value);
+            const grupo = document.getElementById('smGrupo').value;
+            const materia = document.getElementById('smMateria').value;
+            const aula = document.getElementById('smAula').value;
+            const horario = document.getElementById('smHorario').value;
+
+            if (currentUser.role === "Jefe de División") {
+                if (index === -1) {
+                    BaseDatosHorarios.push({
+                        id: BaseDatosHorarios.length + 1, sem, grupo, materia, aula, horario, docente: "Asignado por Jefatura"
+                    });
+                    addLog(`[JEFATURA] Horario y Aula (${aula}) asignados directamente para el grupo ${grupo}.`);
+                } else {
+                    BaseDatosHorarios[index] = { ...BaseDatosHorarios[index], sem, grupo, materia, aula, horario };
+                    addLog(`[JEFATURA] Cambios aplicados con éxito en la infraestructura de la clase ID: ${BaseDatosHorarios[index].id}.`);
+                    document.getElementById('editIndex').value = "-1";
+                    document.getElementById('formTitle').innerText = "Gestión de Carga Horaria";
+                }
+            } else {
+                // Docente: Propone horario mas NO el salón
+                SolicitudesPendientes.push({
+                    id: Date.now(), sem, grupo, materia, horario, docente: currentUser.nombre
+                });
+                addLog(`[DOCENTE] Propuesta de horario para ${materia} del grupo ${grupo} enviada. Esperando asignación de salón por Jefatura.`);
+                alert("Tu propuesta de horario ha sido enviada. El Jefe de División validará la disponibilidad y te asignará un salón físico.");
+            }
+
+            document.getElementById('scheduleForm').reset();
+            actualizarGruposYMaterias();
+        }
+
+        // ACCIÓN DEL JEFE: ASIGNA SALÓN Y APRUEBA LA PETICIÓN AL MISMO TIEMPO
+        function procesarSolicitud(index, aprobado) {
+            const solicitud = SolicitudesPendientes[index];
+            
+            if (aprobado) {
+                const aulaSeleccionadaJefe = document.getElementById(`aulaSolicitud_${index}`).value;
+                
+                // Comprobación de último segundo de colisión de salón
+                const colision = BaseDatosHorarios.find(h => h.horario === solicitud.horario && h.aula === aulaSeleccionadaJefe);
+                if (colision) {
+                    alert(`Error de Infraestructura: El ${aulaSeleccionadaJefe} ya se encuentra ocupado en ese horario por el docente ${colision.docente}. Selecciona otra aula.`);
+                    return;
+                }
+                
+                BaseDatosHorarios.push({
+                    id: BaseDatosHorarios.length + 1,
+                    sem: solicitud.sem,
+                    grupo: solicitud.grupo,
+                    materia: solicitud.materia,
+                    aula: aulaSeleccionadaJefe,
+                    horario: solicitud.horario,
+                    docente: solicitud.docente
+                });
+                addLog(`[APROBADO Y ASIGNADO] Jefatura autorizó la propuesta del profesor ${solicitud.docente} y le asignó el local: ${aulaSeleccionadaJefe}.`);
+            } else {
+                addLog(`[RECHAZADO] Jefatura rechazó la solicitud de horario del docente ${solicitud.docente}.`);
+            }
+
+            SolicitudesPendientes.splice(index, 1);
+            renderDashboard();
+        }
+
+        function editSchedule(index) {
+            const item = BaseDatosHorarios[index];
+            document.getElementById('editIndex').value = index;
+            document.getElementById('smSemestre').value = item.sem;
+            actualizarGruposYMaterias();
+
+            document.getElementById('smGrupo').value = item.grupo;
+            document.getElementById('smMateria').value = item.materia;
+            document.getElementById('smAula').value = item.aula;
+            document.getElementById('smHorario').value = item.horario;
+
+            document.getElementById('formTitle').innerText = "Editando Registro Institucional";
+            checkAvailabilityRecommendation();
+        }
+
+        function deleteSchedule(index) {
+            if(confirm("¿Estás seguro de eliminar de forma permanente este horario oficial de la matriz académica? El salón físico asignado quedará libre de inmediato.")){
+                const del = BaseDatosHorarios.splice(index, 1);
+                addLog(`[ELIMINADO] Espacio e infraestructura liberados: El grupo ${del[0].grupo} desalojó el ${del[0].aula}.`);
+                renderDashboard();
+            }
+        }
+
+        function addLog(mensaje) {
+            const logBox = document.getElementById('logBox');
+            logBox.innerHTML += `<br>[${new Date().toLocaleTimeString()}] ${mensaje}`;
+            logBox.scrollTop = logBox.scrollHeight;
+        }
+    </script>
+</body>
+</html>
